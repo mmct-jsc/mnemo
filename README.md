@@ -1,17 +1,25 @@
 # mnemo
 
+**Stop explaining your project to Claude Code every morning.**
+
+mnemo reads your `CLAUDE.md` files, Claude's memory notes, your plans and your code. Before each prompt it gives Claude the few notes that matter, with a citation, in at most 800 tokens by default. The index stays on your computer.
+
+For people who use Claude Code every day, on more than one project.
+
+```bash
+git clone https://github.com/mmct-jsc/mnemo && cd mnemo && ./install.sh   # Python 3.11+ and uv; .\install.ps1 on Windows
+```
+
+Then in Claude Code: `/plugin marketplace add mmct-jsc/mnemo`, `/plugin install mnemo@mnemo`, and restart. Every step is under [Quick start](#quick-start).
+
 [![CI](https://github.com/mmct-jsc/mnemo/actions/workflows/ci.yml/badge.svg)](https://github.com/mmct-jsc/mnemo/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/mmct-jsc/mnemo)](CHANGELOG.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-5.1.0-blue.svg)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-1300_passing-brightgreen.svg)](daemon/tests/)
-[![ruff](https://img.shields.io/badge/lint-ruff-orange.svg)](https://github.com/astral-sh/ruff)
-[![Live demo](https://img.shields.io/badge/live-demo-7ee7e0.svg)](https://mmct-jsc.github.io/mnemo/)
-[![Buy me a coffee](https://img.shields.io/badge/buy_me_a_coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/quoctrantrung)
 
-**▶ [Live interactive demo](https://mmct-jsc.github.io/mnemo/)** — the real Nebula galaxy renderer on a seeded synthetic graph of mnemo's own architecture (static, no backend).
+## How it fits together
 
-Local-first knowledge memory **+ code intelligence + an agentic companion** for Claude Code. Aggregates your Claude memory, project knowledge, **and source code** into a single typed graph; retrieves it via hybrid Graph-RAG on every prompt; ships it back as token-budgeted, cited context. Chat with it through a tool-using agent ("Mnem"), and explore the whole graph as a custom WebGL galaxy at `/graph`.
+Your notes and your code sit in one typed graph on your computer. A small local service searches it by words and by meaning, and the plugin hands the result to Claude. You can also open the graph and look around: the [live demo](https://mmct-jsc.github.io/mnemo/) shows the real viewer on made-up data.
 
 ```
 [Claude Code plugin]   skills + hooks + slash commands
@@ -29,15 +37,22 @@ Local-first knowledge memory **+ code intelligence + an agentic companion** for 
 
 ## Why
 
-Claude memory is scattered: `~/.claude/projects/<project>/memory/*.md`, per-repo `CLAUDE.md`, design docs under `docs/plans/`, the global `~/.claude/CLAUDE.md`. As you work across projects, the same lessons get re-discovered, the same feedback gets re-given, the same designs get re-derived.
+Claude's memory is scattered: `~/.claude/projects/<project>/memory/*.md`, a `CLAUDE.md` in each repo, design notes under `docs/plans/`, the global `~/.claude/CLAUDE.md`. Across projects the same lesson gets learned again, the same feedback gets given again, and the same design gets worked out again.
 
-**v2.0 adds the missing half**: your *code* lives next to your memory in the same typed graph. Now "where is this function called from?" + "why was this commit made?" + "what feedback applies here?" are all one query.
+Your code stands in the same graph as your notes, so "where is this function called from?", "why was this commit made?" and "what did I ask for here last time?" are each one question.
 
-When you start a session, mnemo injects a memory map. When you submit a prompt, hybrid Graph-RAG injects ≤ 800 tokens of relevant typed memory + code structure. When Claude edits a file, mnemo re-embeds in the background.
+When a session starts, mnemo gives Claude a map of what it knows. With each prompt it adds the notes and the code that fit. When Claude edits a file, mnemo updates its index in the background.
 
 ## What's new
 
 Newest first. The full version-by-version diff is in [CHANGELOG.md](CHANGELOG.md).
+
+### v6: finds more, and can hold an agent to your rules
+
+- **The right note comes up more often (6.2.0).** Matches by word and matches by meaning are now merged by rank. On our own 80 test questions the right note was among the first five 55% of the time, up from 32.5%. Questions asked in plain prose are still the weak spot, at 18%.
+- **Nothing is left out of the search by meaning (6.2.1).** In our own index 22% of the entries, every commit among them, could only be found by their exact words. A reindex now covers all of them, and `mnemo doctor` shows the coverage. The first reindex after the update can take longer than usual.
+- **Rules, not only notes (6.1.0).** A rule file says what an agent must or must not do, and which command has to pass first. mnemo only warns by default; `MNEMO_GOVERNANCE_MODE=block` makes it stop the call.
+- **Measured on tasks (6.0.0).** `mnemo eval-tasks` asks whether mnemo's tools can answer a question about your code and its history within a set number of calls.
 
 ### v5 — Mnem the prompt architect
 
@@ -179,6 +194,10 @@ Hard rules:
 - Conventional commit prefixes (`feat:` / `fix:` / `chore:` / `docs:` / `test:` / `refactor:` / `perf:`).
 - HEREDOC for multi-line commit messages.
 - Daemon binds to `127.0.0.1` only; never `0.0.0.0`.
+
+## Support
+
+mnemo is free. If it saves you an hour, you can [buy me a coffee](https://ko-fi.com/quoctrantrung).
 
 ## License
 
